@@ -91,4 +91,6 @@ int main() {
     a3 = a1;                   // Operator =
     Antrenament a4 = a1 + 12;  // Operator +
 
-    a1.afisare();  // Ciclism (3 ture): 10 min 20 min
+    a1.afisare();  
+return 0;
+}
