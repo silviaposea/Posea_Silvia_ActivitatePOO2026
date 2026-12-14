@@ -9,88 +9,88 @@ private:
     int* minute;
 
 public:
-    // Constructor implicit
-    Antrenament() : sport("Necunoscut"), nrTure(0), minute(nullptr) {
+    // 1. Constructor implicit
+    Antrenament() {
+        this->sport = "Necunoscut";
+        this->nrTure = 0;
+        this->minute = nullptr;
     }
 
-    // Constructor cu parametri
-    Antrenament(string sport, int nrTure, const int* durate)
-        : sport(sport), nrTure(0), minute(nullptr) {
+    // 2. Constructor cu parametri
+    Antrenament(string sport, int nrTure, const int* durate) {
+        this->sport = sport;
+
         if (nrTure > 0 && durate != nullptr) {
-            minute = new int[nrTure];
             this->nrTure = nrTure;
+            this->minute = new int[nrTure];
 
             for (int i = 0; i < nrTure; i++) {
-                minute[i] = durate[i];
+                this->minute[i] = durate[i];
+            }
+        }
+        else {
+            this->nrTure = 0;
+            this->minute = nullptr;
+        }
+    }
+
+    // 3. Constructor de copiere. Obiectul nou primeste propriul vector.
+    Antrenament(const Antrenament& a) {
+        this->sport = a.sport;
+        this->nrTure = a.nrTure;
+        this->minute = nullptr;
+
+        if (a.nrTure > 0) {
+            this->minute = new int[a.nrTure];
+
+            for (int i = 0; i < a.nrTure; i++) {
+                this->minute[i] = a.minute[i];
             }
         }
     }
 
-    // Constructor de copiere
-    Antrenament(const Antrenament& a)
-        : Antrenament(a.sport, a.nrTure, a.minute) {
-    }
-
-    // Operator de atribuire
+    // 4. Operator =. Obiectul din stanga exista deja.
     Antrenament& operator=(const Antrenament& a) {
         if (this != &a) {
-            Antrenament copie(a);
-            sport.swap(copie.sport);
-            std::swap(nrTure, copie.nrTure);
-            std::swap(minute, copie.minute);
+            this->sport = a.sport;
+
+            // Pregatim vectorul nou inainte sa il stergem pe cel vechi.
+            int* copie = nullptr;
+            if (a.nrTure > 0) {
+                copie = new int[a.nrTure];
+                for (int i = 0; i < a.nrTure; i++) {
+                    copie[i] = a.minute[i];
+                }
+            }
+
+            delete[] this->minute;
+            this->minute = copie;
+            this->nrTure = a.nrTure;
         }
         return *this;
     }
 
-    // Operatorul + adauga o tura si returneaza un antrenament nou
+    // 5. Operator +. Adaugam o tura doar in rezultat.
     Antrenament operator+(int durata) const {
         if (durata <= 0) {
             return *this;
         }
 
         Antrenament rezultat;
-        rezultat.sport = sport;
-        rezultat.nrTure = nrTure + 1;
+        rezultat.sport = this->sport;
+        rezultat.nrTure = this->nrTure + 1;
         rezultat.minute = new int[rezultat.nrTure];
 
-        for (int i = 0; i < nrTure; i++) {
-            rezultat.minute[i] = minute[i];
+        for (int i = 0; i < this->nrTure; i++) {
+            rezultat.minute[i] = this->minute[i];
         }
-        rezultat.minute[nrTure] = durata;
 
+        // Pentru 3 ture, indicii vechi sunt 0, 1, 2. Tura noua are indicele 3.
+        rezultat.minute[this->nrTure] = durata;
         return rezultat;
     }
 
+    // 6. Modificarea unei ture. Prima tura are indicele 0.
     void modificaTura(int index, int durata) {
-        if (index >= 0 && index < nrTure && durata > 0) {
-            minute[index] = durata;
-        }
-    }
-
-    void afisare() const {
-        cout << sport << " (" << nrTure << " ture): ";
-        for (int i = 0; i < nrTure; i++) {
-            cout << minute[i] << " min ";
-        }
-        cout << '\n';
-    }
-
-    ~Antrenament() {
-        delete[] minute;
-    }
-};
-
-int main() {
-    int durate[] = {10, 20, 15};
-    Antrenament a1("Ciclism", 3, durate);
-
-    Antrenament a2 = a1;       // Constructor de copiere
-    a2.modificaTura(0, 30);    // Modificam prima tura din a2
-
-    Antrenament a3;            // Constructor implicit
-    a3 = a1;                   // Operator =
-    Antrenament a4 = a1 + 12;  // Operator +
-
-    a1.afisare();  
-return 0;
-}
+        if (index >= 0 && index < this->nrTure && durata > 0) {
+            this->minute[index] = durata;
