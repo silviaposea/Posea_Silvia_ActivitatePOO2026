@@ -18,7 +18,7 @@ class Bicicleta{
             this->nrPinioane=12;
             this->pret= 9999;
         }
-        Bicicleta(char*model,int nrPinioane,float pret){
+        Bicicleta(const char*model,int nrPinioane,float pret){
             nrBiciclete++;
             if(this->model != NULL && strlen(model) > 0){
                 this->model= new char[strlen(model)+1];
@@ -66,11 +66,12 @@ class Bicicleta{
         Bicicleta& operator=(const Bicicleta& b){
             if(this != &b){
                 if(this->model != NULL){
-                    this->model = new char[strlen(b.model)+1];
-                    strcpy(this->model,b.model);
+                    delete[]this->model;
                 }
-                    this->nrPinioane=b.nrPinioane;
-                    this->pret=b.pret;
+                this->model = new char[strlen(b.model)+1];
+                strcpy(this->model,b.model);
+                this->nrPinioane=b.nrPinioane;
+                this->pret=b.pret;
                 
             }
             return *this;
@@ -110,7 +111,30 @@ class BicicletaElectrica : public Bicicleta{
             this->autonomie=50;
             this->putereBaterie=10;
         }
-        BicicletaElectrica(char*model,int nrPinioane, float pret,int autonomie, int putereBaterie) : Bicicleta(model,nrPinioane,pret)
+        BicicletaElectrica(const char*model,int nrPinioane, float pret,int autonomie, int putereBaterie) : Bicicleta(model,nrPinioane,pret){
+            if(autonomie >0)
+                this->autonomie= autonomie;
+            if(putereBaterie > 0)
+                this->putereBaterie=putereBaterie;
+        }
+        BicicletaElectrica( const BicicletaElectrica&be) : Bicicleta(be){
+            this->autonomie=be.autonomie;
+            this->putereBaterie=be.putereBaterie;
+        }
+        BicicletaElectrica& operator=(const BicicletaElectrica&be){
+            if(this != &be){
+                Bicicleta::operator=(be);
+                this->autonomie=be.autonomie;
+                this->putereBaterie=be.putereBaterie;
+            }
+            return *this;
+        }
+        friend ostream& operator<<(ostream& out, const BicicletaElectrica& be){
+            out << (Bicicleta)be<< "; ";
+            out << be.autonomie << "; ";
+            out << be.putereBaterie ;
+            return out;
+        }
 
 };
 
@@ -126,4 +150,13 @@ int main()
     cout<<b3.getPret()<<endl;
     b3.setPret(2999);
     return 0;
+    b1=b2;
+    BicicletaElectrica be1;
+    BicicletaElectrica be2("cube", 12, 7999,35,50);
+    BicicletaElectrica be3(be2);
+    be1=be3;
+    cout<<be1<<endl;
+    cout<<be2<<endl;
+    cout<<be3<<endl;
+
 }
